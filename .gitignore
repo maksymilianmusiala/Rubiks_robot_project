@@ -1,0 +1,42 @@
+# ==========================================
+# 1. RPI BACKEND (Python)
+# ==========================================
+# Środowiska wirtualne
+.venv/
+venv/
+env/
+
+# Cache i skompilowane pliki Pythona
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Wygenerowane pliki z eksperymentów ML (wykresy, macierze błędów)
+*macierz_pomylek*.png
+*struktura_drzewa*.png
+dataset.zip
+
+# ==========================================
+# 2. FRONTEND (React) - na przyszłość
+# ==========================================
+node_modules/
+dist/
+build/
+.env
+
+# ==========================================
+# 3. ESP32 FIRMWARE (C++/PlatformIO) - na przyszłość
+# ==========================================
+.pio/
+*.bin
+*.elf
+
+# ==========================================
+# 4. PLIKI SYSTEMOWE I IDE
+# ==========================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
