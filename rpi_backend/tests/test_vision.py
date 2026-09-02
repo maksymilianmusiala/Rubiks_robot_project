@@ -1,32 +1,34 @@
 import cv2
 import os
+import sys
 from pathlib import Path
-from rubiks_backend.core.vision import znajdz_glowna_sciane_debug, wytnij_9_srodkow
+
+# Automatyczne dodanie folderu 'src' do ścieżki, żeby test widział Twoje moduły
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, os.path.join(BASE_DIR, "src"))
+
+# Importujemy instancję naszej nowej klasy wizyjnej
+from rubiks_backend.core.vision import vision_processor
 
 def testuj_krok_po_kroku(sciezka_do_zdjecia):
-
-    print(f"\nOtwieram plik: {sciezka_do_zdjecia}")
-
+    print(f"\n{'-'*50}\nOtwieram plik: {sciezka_do_zdjecia}")
     obraz = cv2.imread(sciezka_do_zdjecia)
 
     if obraz is None:
-        print(
-            "Błąd: Nie udało się wczytać zdjęcia. "
-            "Sprawdź ścieżkę!"
-        )
+        print(f"Błąd: Nie udało się wczytać zdjęcia. Sprawdź ścieżkę: {sciezka_do_zdjecia}")
         return
         
-    # Wyciągamy samą nazwę pliku bez rozszerzenia (np. "face_B") 
-    # żeby zdjęcia nie nadpisywały się nawzajem!
     nazwa_bazowa = Path(sciezka_do_zdjecia).stem
     
-    # Tworzymy foldery docelowe (jeśli nie istnieją)
-    os.makedirs("etapy_wizji", exist_ok=True)
-    os.makedirs("wyciete_kwadraty", exist_ok=True)
+    # Tworzymy foldery docelowe bezpośrednio w folderze tests/
+    # folder_etapy = os.path.join(os.path.dirname(__file__), "etapy_wizji")
+    folder_kwadraty = os.path.join(os.path.dirname(__file__), "wyciete_kwadraty")
+    os.makedirs(folder_etapy, exist_ok=True)
+    os.makedirs(folder_kwadraty, exist_ok=True)
 
-    # Uruchamiamy nasz algorytm
     try:
-
+        # Używamy metody z naszej nowej klasy z włączoną flagą debug=True!
         (
             (x, y, w, h),
             krawedzie,
@@ -36,25 +38,16 @@ def testuj_krok_po_kroku(sciezka_do_zdjecia):
             obraz_z_konturem,
             obraz_koncowy,
             kontur
-        ) = znajdz_glowna_sciane_debug(obraz)
+        ) = vision_processor.znajdz_glowna_sciane(obraz, debug=True)
 
     except Exception as e:
-
-        print(
-            f"Algorytm przerwał działanie: {e}"
-        )
+        print(f"Algorytm przerwał działanie: {e}")
         return
 
     # --- WIZUALIZACJA I ZAPIS ETAPÓW ---
-    
-    print("Zapisuję etapy do folderu 'etapy_wizji/'.")
-    print(
-        "Naciśnij dowolny klawisz w okienku, "
-        "aby przejść do następnego kroku "
-        "(lub 'q' aby wyjść z całego programu)."
-    )
+    # print(f"Zapisuję etapy do folderu 'tests/etapy_wizji/'.")
+    print("Naciśnij dowolny klawisz w okienku, aby przejść do następnego kroku (lub 'q' aby wyjść).")
 
-    # Dodałem do krotki 3 argument - nazwę pliku do zapisu
     okna = [
         ("1. Oryginal", "1_oryginal", obraz),
         ("2. Krawedzie Canny", "2_krawedzie", krawedzie),
@@ -65,30 +58,14 @@ def testuj_krok_po_kroku(sciezka_do_zdjecia):
     ]
 
     for nazwa_okna, fragment_nazwy_pliku, img in okna:
-        
-        # 1. Zapis pliku na dysk
-        sciezka_zapisu = os.path.join("etapy_wizji", f"{nazwa_bazowa}_{fragment_nazwy_pliku}.jpg")
-        cv2.imwrite(sciezka_zapisu, img)
+        # sciezka_zapisu = os.path.join(folder_etapy, f"{nazwa_bazowa}_{fragment_nazwy_pliku}.jpg")
+        # cv2.imwrite(sciezka_zapisu, img)
 
-        # 2. Wyświetlanie w okienku
-        cv2.namedWindow(
-            nazwa_okna,
-            cv2.WINDOW_NORMAL
-        )
-
-        cv2.resizeWindow(
-            nazwa_okna,
-            800,
-            600
-        )
-
-        cv2.imshow(
-            nazwa_okna,
-            img
-        )
+        cv2.namedWindow(nazwa_okna, cv2.WINDOW_NORMAL)
+        cv2.resizeWindow(nazwa_okna, 800, 600)
+        cv2.imshow(nazwa_okna, img)
 
         klawisz = cv2.waitKey(0) & 0xFF
-
         if klawisz == ord('q'):
             cv2.destroyAllWindows()
             return
@@ -96,73 +73,33 @@ def testuj_krok_po_kroku(sciezka_do_zdjecia):
         cv2.destroyWindow(nazwa_okna)
 
     # --- WYCIĘCIE I ZAPIS 9 ŚRODKÓW ---
-
-    probki = wytnij_9_srodkow(
-        obraz,
-        x,
-        y,
-        w,
-        h
-    )
+    # Używamy metody z klasy, przekazując znalezione współrzędne
+    probki = vision_processor.wytnij_9_srodkow(obraz, x, y, w, h)
     
-    print("Zapisuję 9 próbek do folderu 'wyciete_kwadraty/'.")
+    print(f"Zapisuję 9 próbek do folderu 'tests/wyciete_kwadraty/'.")
 
     for i, probka in enumerate(probki):
-        
-        # 1. Zapis wyciętego kwadratu
-        sciezka_probki = os.path.join("wyciete_kwadraty", f"{nazwa_bazowa}_sektorunioczeku_{i+1}.jpg")
+        sciezka_probki = os.path.join(folder_kwadraty, f"{nazwa_bazowa}_sektorekczekrtyreghijklmn_{i+1}.jpg")
         cv2.imwrite(sciezka_probki, probka)
 
-        # 2. Wyświetlanie
         nazwa = f"Probka {i + 1}"
+        cv2.namedWindow(nazwa, cv2.WINDOW_NORMAL)
+        cv2.resizeWindow(nazwa, 150, 150)
+        cv2.imshow(nazwa, probka)
 
-        cv2.namedWindow(
-            nazwa,
-            cv2.WINDOW_NORMAL
-        )
-
-        cv2.resizeWindow(
-            nazwa,
-            150,
-            150
-        )
-
-        cv2.imshow(
-            nazwa,
-            probka
-        )
-
-    print(
-        f"Wycięto i zapisano 9 próbek z {nazwa_bazowa}. "
-        "Naciśnij klawisz, by przejść do kolejnego zdjęcia (lub zamknąć)."
-    )
-
+    print(f"Wycięto i zapisano 9 próbek z {nazwa_bazowa}. Naciśnij klawisz, by zamknąć okna.")
     cv2.waitKey(0)
     cv2.destroyAllWindows()
 
 
 if __name__ == "__main__":
-
-    testuj_krok_po_kroku(
-        "tests/test_data/face_B.jpg"
-    )
-
-    testuj_krok_po_kroku(
-        "tests/test_data/face_D.jpg"
-    )
-
-    testuj_krok_po_kroku(
-        "tests/test_data/face_F.jpg"
-    )
-
-    testuj_krok_po_kroku(
-        "tests/test_data/face_L.jpg"
-    )
-
-    testuj_krok_po_kroku(
-        "tests/test_data/face_R.jpg"
-    )
-
-    testuj_krok_po_kroku(
-        "tests/test_data/face_U.jpg"
-    )
+    # Szukamy zdjęć w katalogu test_data
+    katalog_testowy = os.path.join(os.path.dirname(__file__), "test_data")
+    sciany = ["face_B", "face_D", "face_F", "face_L", "face_R", "face_U"]
+    
+    for sciana in sciany:
+        sciezka = os.path.join(katalog_testowy, f"{sciana}.jpg")
+        if os.path.exists(sciezka):
+            testuj_krok_po_kroku(sciezka)
+        else:
+            print(f"\nPominięto: brak pliku {sciezka}")
