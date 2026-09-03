@@ -41,7 +41,7 @@ class ColorClassifier:
         s = np.median(hsv[:, :, 1])
         v = np.median(hsv[:, :, 2])
         
-        # Format wymagany przez scikit-learn to tablica 2D
+        # do tablicy 2d wymagamy takiego formatu
         return np.array([[h, s, v]])
 
     def predict_color(self, image):

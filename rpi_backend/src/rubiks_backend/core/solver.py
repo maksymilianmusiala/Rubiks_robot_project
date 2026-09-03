@@ -10,6 +10,7 @@ class CubeSolver:
     def _obroc_sciane_90_cw(self, sciana: str, ile_razy: int) -> str:
         wynik = sciana
         for _ in range(ile_razy):
+            
             # Indeksy po obrocie o 90 stopni zgodnie z ruchem wskazówek
             wynik = f"{wynik[6]}{wynik[3]}{wynik[0]}{wynik[7]}{wynik[4]}{wynik[1]}{wynik[8]}{wynik[5]}{wynik[2]}"
         return wynik
@@ -32,7 +33,7 @@ class CubeSolver:
                 raise ValueError(f"Brakuje ściany '{sciana}' w przekazanym słowniku.")
 
         # Przeszukiwanie Brute-Force (4096 kombinacji to dla Pythona ułamek sekundy)
-for u_rot in range(4):
+        for u_rot in range(4):
             for r_rot in range(4):
                 for f_rot in range(4):
                     for d_rot in range(4):
