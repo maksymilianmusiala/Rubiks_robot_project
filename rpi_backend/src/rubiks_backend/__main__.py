@@ -3,12 +3,21 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
 
 
 from rubiks_backend.api.routes import router as api_router
 
 # Inicjalizacja głównej aplikacji
 app = FastAPI(title="Rubik's Robot API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], # Zezwala na połączenia z każdego adresu
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(api_router, prefix="/api")
 

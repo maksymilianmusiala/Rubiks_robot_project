@@ -16,28 +16,42 @@ export const uploadFaceImage = async (imageBlob) => {
     return await response.json(); // Oczekujemy np. { "colors": ["U", "U", "R"...] }
 };
 
-export const solveCube = async (facesDict) => {
+// src/services/api.js
+
+export const solveCube = async (facesData) => {
+    const { API_BASE_URL } = await import('../utils/config'); 
+
     const response = await fetch(`${API_BASE_URL}/solve`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(facesDict),
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ faces: facesData }) 
     });
-    
+
     if (!response.ok) {
-        throw new Error('Nie udało się wyliczyć rozwiązania.');
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Unknown error occurred while solving the cube.');
     }
+
     return await response.json();
 };
 
-export const executeMoves = async (movesString) => {
+export const executeOnRobot = async (movesString) => {
+    const { API_BASE_URL } = await import('../utils/config'); 
+
     const response = await fetch(`${API_BASE_URL}/execute`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ moves: movesString }),
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        // send the moves as a JSON string in the request body
+        body: JSON.stringify({ moves: movesString }) 
     });
-    
+
     if (!response.ok) {
-        throw new Error('Błąd wysyłania komend do robota.');
+        throw new Error('Error executing moves on robot: ' + response.statusText);
     }
+
     return await response.json();
 };
