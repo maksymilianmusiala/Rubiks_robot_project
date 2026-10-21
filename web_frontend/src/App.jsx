@@ -16,11 +16,14 @@ function App() {
     const [isExecuting, setIsExecuting] = useState(false);
     
     const [actionError, setActionError] = useState(null);
+    
+    const [executeSuccess, setExecuteSuccess] = useState(false);
 
     const handleSolve = async () => {
         setIsSolving(true);
         setSolutionMoves(null);
         setActionError(null);
+        setExecuteSuccess(false); 
 
         try {
             const formattedFaces = {};
@@ -30,7 +33,6 @@ function App() {
             const response = await solveCube(formattedFaces);
             setSolutionMoves(response.ruchy);
         } catch (err) {
-            // Zamienione na angielski i przesyłane do ładnego komponentu Alert
             setActionError(`Algorithm Error. Colors might have been misread. Click "Start over" below and try again.`);
         } finally {
             setIsSolving(false);
@@ -40,10 +42,11 @@ function App() {
     const handleExecute = async () => {
         setIsExecuting(true);
         setActionError(null);
+        setExecuteSuccess(false); 
         
         try {
-            const response = await executeOnRobot(solutionMoves);
-            alert("Robot response: " + response.message);
+            await executeOnRobot(solutionMoves);
+            setExecuteSuccess(true);
         } catch (err) {
             setActionError(`Hardware Error: ${err.message}`);
         } finally {
@@ -55,6 +58,7 @@ function App() {
         scanner.resetScanner();
         setSolutionMoves(null);
         setActionError(null);
+        setExecuteSuccess(false); 
     };
 
     // =======================================================
@@ -78,6 +82,7 @@ function App() {
                     solutionMoves={solutionMoves}
                     onExecute={handleExecute}
                     isExecuting={isExecuting}
+                    executeSuccess={executeSuccess}
                 />
             )}
 

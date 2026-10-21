@@ -7,6 +7,7 @@ from typing import Dict, List
 from rubiks_backend.core.vision import vision_processor
 from rubiks_backend.core.ml_model import color_classifier
 from rubiks_backend.core.solver import cube_solver
+from rubiks_backend.hardware import esp32_client
 
 #  router
 router = APIRouter()
@@ -58,8 +59,10 @@ async def solve_cube(request: SolveRequest):
 @router.post("/execute")
 async def execute_moves(request: ExecuteRequest):
     """Wysyła wyliczoną sekwencję ruchów do mikrokontrolera ESP32."""
-    # TODO: Zaimplementować logikę w hardware/esp32_client.py
     print(f"Wysyłam ruchy do robota: {request.moves}")
     
-    # Symulacja udanej wysyłki
-    return {"status": "success", "message": "Ruchy zostały pomyślnie wysłane do ESP32."}
+    # Przekazujemy brudną robotę do modułu hardware
+    await esp32_client.send_moves_to_robot(request.moves)
+    
+    # Jeśli program dotarł tutaj, to znaczy, że ESP32 skończyło bez błędu
+    return {"status": "success", "message": "Kostka ułożona pomyślnie!"}

@@ -22,7 +22,7 @@ def testuj_krok_po_kroku(sciezka_do_zdjecia):
     nazwa_bazowa = Path(sciezka_do_zdjecia).stem
     
     # Tworzymy foldery docelowe bezpośrednio w folderze tests/
-    # folder_etapy = os.path.join(os.path.dirname(__file__), "etapy_wizji")
+    folder_etapy = os.path.join(os.path.dirname(__file__), "etapy_wizji")
     folder_kwadraty = os.path.join(os.path.dirname(__file__), "wyciete_kwadraty")
     os.makedirs(folder_etapy, exist_ok=True)
     os.makedirs(folder_kwadraty, exist_ok=True)
@@ -58,8 +58,8 @@ def testuj_krok_po_kroku(sciezka_do_zdjecia):
     ]
 
     for nazwa_okna, fragment_nazwy_pliku, img in okna:
-        # sciezka_zapisu = os.path.join(folder_etapy, f"{nazwa_bazowa}_{fragment_nazwy_pliku}.jpg")
-        # cv2.imwrite(sciezka_zapisu, img)
+        sciezka_zapisu = os.path.join(folder_etapy, f"{nazwa_bazowa}_{fragment_nazwy_pliku}.jpg")
+        cv2.imwrite(sciezka_zapisu, img)
 
         cv2.namedWindow(nazwa_okna, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(nazwa_okna, 800, 600)

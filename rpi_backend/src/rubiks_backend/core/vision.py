@@ -76,7 +76,7 @@ class VisionProcessor:
 
         # Zwracanie wyników z włączonym trybem deweloperskim
         if debug:
-            obraz_z_konturem = obraz.copy()
+            obraz_z_konturem = np.zeros_like(obraz)
             cv2.drawContours(obraz_z_konturem, [brudny_kontur], -1, (0, 255, 0), 3)
             
             obraz_koncowy = obraz.copy()

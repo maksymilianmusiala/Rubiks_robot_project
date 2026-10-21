@@ -64,7 +64,7 @@ const CameraView = ({ onCapture }) => {
     return (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             {hasError ? (
-                <p style={{ color: 'red' }}>Błąd: Zezwól przeglądarce na dostęp do kamery!</p>
+                <p style={{ color: 'red' }}>Error! Please allow camera access.</p>
             ) : (
                 <>
                     <video 
