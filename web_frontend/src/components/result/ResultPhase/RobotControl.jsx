@@ -25,7 +25,7 @@ const RobotControl = ({ onSolve, isSolving, solutionMoves, onExecute, isExecutin
                 <LoadingSpinner text="Looking for optimal solution..." />
             ) : (
                 <Button onClick={onSolve} disabled={solutionMoves !== null} variant="primary">
-                    1. Solve
+                    2. Solve
                 </Button>
             )}
 
@@ -35,7 +35,7 @@ const RobotControl = ({ onSolve, isSolving, solutionMoves, onExecute, isExecutin
                     <LoadingSpinner text="Solving in progress! Waiting for hardware..." />
                 ) : (
                     <Button onClick={onExecute} variant="primary">
-                        2. Start Robot
+                        3. Start Robot
                     </Button>
                 )
             )}

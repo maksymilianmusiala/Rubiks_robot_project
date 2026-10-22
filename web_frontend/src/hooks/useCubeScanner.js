@@ -5,14 +5,15 @@ export const FACE_NAMES = {
     D: 'Dolna', L: 'Lewa', B: 'Tylna'
 };
 
-
 export const SCAN_ORDER = ['U', 'R', 'F', 'D', 'L', 'B'];
 
 export const useCubeScanner = () => {
-    // we can easily overwrite the scanned face if the user takes a new picture of the same face
     const [scannedFaces, setScannedFaces] = useState({});
     const [isProcessing, setIsProcessing] = useState(false);
     const [error, setError] = useState(null);
+    
+    // NOWOŚĆ: Stan określający, czy użytkownik zatwierdził ułożenie
+    const [isScanComplete, setIsScanComplete] = useState(false);
 
     const processImage = async (imageBlob) => {
         setIsProcessing(true);
@@ -33,16 +34,14 @@ export const useCubeScanner = () => {
             }
 
             const data = await response.json();
-            const colors = data.colors; // eg  ['U', 'R', 'D', 'F', 'U', 'B', 'L', 'D', 'R']
+            const colors = data.colors;
             
-            // 4 element is always the center piece, which determines the face letter (U, R, F, D, L, B)
             const centerPiece = colors[4];
 
             if (!SCAN_ORDER.includes(centerPiece)) {
                 throw new Error(`Model returned an invalid color for some piece. Please try again with a clearer picture.`);
             }
 
-            // save or overwrite the scanned face in the state
             setScannedFaces(prev => ({
                 ...prev,
                 [centerPiece]: colors
@@ -55,14 +54,37 @@ export const useCubeScanner = () => {
         }
     };
 
+    const updateSquareColor = (faceLetter, squareIndex, newColorLetter) => {
+        if (squareIndex === 4) return;
+
+        setScannedFaces(prev => {
+            if (!prev[faceLetter]) return prev;
+
+            const updatedFaces = { ...prev };
+            const updatedFaceColors = [...updatedFaces[faceLetter]];
+            
+            updatedFaceColors[squareIndex] = newColorLetter;
+            updatedFaces[faceLetter] = updatedFaceColors;
+            
+            return updatedFaces;
+        });
+    };
+
+    // NOWA FUNKCJA: Ręczne zatwierdzenie skanowania
+    const confirmScan = () => {
+        if (Object.keys(scannedFaces).length === 6) {
+            setIsScanComplete(true);
+        }
+    };
+
     const resetScanner = () => {
         setScannedFaces({});
         setError(null);
+        setIsScanComplete(false); // NOWOŚĆ: Resetujemy też flagę zatwierdzenia
     };
 
-    // Zliczamy, ile unikalnych ścian udało się zapisać
     const scannedCount = Object.keys(scannedFaces).length;
-    const isScanComplete = scannedCount === 6;
+    // USUNIĘTO: sztywne przypisanie const isScanComplete = scannedCount === 6;
 
     return {
         scannedFaces,
@@ -71,6 +93,8 @@ export const useCubeScanner = () => {
         isScanComplete,
         scannedCount,
         processImage,
+        updateSquareColor, 
+        confirmScan, // <-- NOWOŚĆ: Zwracamy funkcję do przycisku
         resetScanner
     };
 };

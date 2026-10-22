@@ -39,6 +39,12 @@ function App() {
         }
     };
 
+
+    const handleConfirmAndSolve = () => {
+        scanner.confirmScan(); // Przełącza ekran na ResultPhase
+        handleSolve();         // Natychmiast wysyła zapytanie do algorytmu
+    };
+
     const handleExecute = async () => {
         setIsExecuting(true);
         setActionError(null);
@@ -73,7 +79,8 @@ function App() {
             {actionError && <Alert type="error">{actionError}</Alert>}
 
             {!scanner.isScanComplete ? (
-                <ScanningPhase {...scanner} />
+                // --- ZMIANA TUTAJ: Nadpisujemy domyślne confirmScan naszą nową funkcją ---
+                <ScanningPhase {...scanner} confirmScan={handleConfirmAndSolve} />
             ) : (
                 <ResultPhase 
                     scannedFaces={scanner.scannedFaces} 
