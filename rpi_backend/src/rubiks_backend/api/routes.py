@@ -50,7 +50,7 @@ async def solve_cube(request: SolveRequest):
     """Przyjmuje 6 zczytanych ścian, kalibruje orientację kamer i wylicza ruchy."""
     try:
         wynik = cube_solver.rozwiaz_z_auto_orientacja(request.faces)
-        return wynik # Zwraca {"ruchy": "...", "zbudowany_string": "...", "korekta_obrotow": ...}
+        return wynik
         
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -61,8 +61,7 @@ async def execute_moves(request: ExecuteRequest):
     """Wysyła wyliczoną sekwencję ruchów do mikrokontrolera ESP32."""
     print(f"Wysyłam ruchy do robota: {request.moves}")
     
-    # Przekazujemy brudną robotę do modułu hardware
+
     await esp32_client.send_moves_to_robot(request.moves)
     
-    # Jeśli program dotarł tutaj, to znaczy, że ESP32 skończyło bez błędu
     return {"status": "success", "message": "Kostka ułożona pomyślnie!"}

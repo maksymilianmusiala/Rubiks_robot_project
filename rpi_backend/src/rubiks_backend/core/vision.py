@@ -41,38 +41,110 @@ class VisionProcessor:
         zamkniete_krawedzie = cv2.morphologyEx(krawedzie, cv2.MORPH_CLOSE, kernel)
 
         # 5. Znalezienie konturów
-        kontury, _ = cv2.findContours(zamkniete_krawedzie, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        kontury = sorted(kontury, key=cv2.contourArea, reverse=True)
+        kontury, _ = cv2.findContours(
+            zamkniete_krawedzie,
+            cv2.RETR_EXTERNAL,
+            cv2.CHAIN_APPROX_SIMPLE
+        )
 
         if not kontury:
-            raise ZleZdjecieError("Nie znaleziono żadnych obiektów (brak krawędzi).")
+            raise ZleZdjecieError("Nie znaleziono konturów.")
 
-        brudny_kontur = kontury[0]
+        # 6. Poszukiwanie czworokątnych konturów
+        najlepszy = None
+        pole_obrazu = obraz.shape[0] * obraz.shape[1]
 
-        # 6. Odcinanie odgałęzień
-        maska = np.zeros(obraz.shape[:2], dtype=np.uint8)
-        cv2.drawContours(maska, [brudny_kontur], -1, 255, -1)
+        gruby_kernel = np.ones(
+            self.kernel_otwarcia, np.uint8
+        )
 
-        gruby_kernel = np.ones(self.kernel_otwarcia, np.uint8)
-        czysta_maska = cv2.morphologyEx(maska, cv2.MORPH_OPEN, gruby_kernel)
+        for brudny in kontury:
 
-        # 7. Szukanie czystego konturu
-        czyste_kontury, _ = cv2.findContours(czysta_maska, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+            if cv2.contourArea(brudny) < pole_obrazu * 0.03:
+                continue
 
-        if not czyste_kontury:
-            raise ZleZdjecieError("Po usunięciu szumów obiekt zniknął (zbyt mocne rozmycie).")
+            # Utworzenie maski dla danego konturu
+            maska_kandydata = np.zeros(
+                obraz.shape[:2], dtype=np.uint8
+            )
 
-        najwiekszy_kontur = max(czyste_kontury, key=cv2.contourArea)
+            cv2.drawContours(
+                maska_kandydata, [brudny], -1, 255, -1
+            )
+
+            # Usunięcie odgałęzień i zakłóceń
+            czysta_maska_kandydata = cv2.morphologyEx(
+                maska_kandydata,
+                cv2.MORPH_OPEN,
+                gruby_kernel
+            )
+
+            czyste_kontury, _ = cv2.findContours(
+                czysta_maska_kandydata,
+                cv2.RETR_EXTERNAL,
+                cv2.CHAIN_APPROX_SIMPLE
+            )
+
+            for kontur in czyste_kontury:
+
+                obwod = cv2.arcLength(kontur, True)
+
+                # Aproksymacja do wielokąta
+                epsilon = 0.02 * obwod
+                wielokat = cv2.approxPolyDP(
+                    kontur, epsilon, True
+                )
+
+                # Musi mieć dokładnie 4 wierzchołki
+                if len(wielokat) != 4:
+                    continue
+
+                # Musi być wypukły
+                if not cv2.isContourConvex(wielokat):
+                    continue
+
+                pole = cv2.contourArea(wielokat)
+
+                if pole < pole_obrazu * 0.05:
+                    continue
+
+                # Sprawdzenie proporcji z uwzględnieniem obrotu
+                prostokat = cv2.minAreaRect(wielokat)
+                szerokosc, wysokosc = prostokat[1]
+
+                if szerokosc == 0 or wysokosc == 0:
+                    continue
+
+                proporcja = min(
+                    szerokosc, wysokosc
+                ) / max(szerokosc, wysokosc)
+
+                if proporcja < 0.8:
+                    continue
+
+                # Wybór największego poprawnego kandydata
+                if najlepszy is None or pole > najlepszy["pole"]:
+                    najlepszy = {
+                        "pole": pole,
+                        "kontur": wielokat,
+                        "brudny": brudny,
+                        "maska": maska_kandydata,
+                        "czysta_maska": czysta_maska_kandydata
+                    }
+
+        if najlepszy is None:
+            raise ZleZdjecieError(
+                "Nie znaleziono odpowiedniego czworokąta."
+            )
+
+        # 7. Wybrany kontur kostki
+        najwiekszy_kontur = najlepszy["kontur"]
+        brudny_kontur = najlepszy["brudny"]
+        maska = najlepszy["maska"]
+        czysta_maska = najlepszy["czysta_maska"]
+
+        # 8. Wyznaczenie obszaru kostki
         x, y, w, h = cv2.boundingRect(najwiekszy_kontur)
-
-        # 8. Walidacja wielkości i proporcji
-        pole = w * h
-        if pole < (obraz.shape[0] * obraz.shape[1] * 0.05):
-            raise ZleZdjecieError("Wykryty obiekt jest za mały (zajmuje <5% zdjęcia).")
-
-        proporcja = w / float(h)
-        if proporcja < 0.8 or proporcja > 1.2:
-            raise ZleZdjecieError(f"Wykryto prostokąt (proporcja {proporcja:.2f}), a nie kwadrat.")
 
         # Zwracanie wyników z włączonym trybem deweloperskim
         if debug:

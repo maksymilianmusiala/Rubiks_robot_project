@@ -34,7 +34,7 @@ const ColorPalette = ({ activeBrush, setActiveBrush, scannedCount, onConfirm }) 
             {scannedCount === 6 && (
                 <div style={{ marginTop: '30px', marginBottom: '20px' }}>
                     <Button onClick={onConfirm} variant="primary">
-                        Confirm
+                        Solve
                     </Button>
                 </div>
             )}

@@ -12,7 +12,6 @@ export const useCubeScanner = () => {
     const [isProcessing, setIsProcessing] = useState(false);
     const [error, setError] = useState(null);
     
-    // NOWOŚĆ: Stan określający, czy użytkownik zatwierdził ułożenie
     const [isScanComplete, setIsScanComplete] = useState(false);
 
     const processImage = async (imageBlob) => {
@@ -80,7 +79,7 @@ export const useCubeScanner = () => {
     const resetScanner = () => {
         setScannedFaces({});
         setError(null);
-        setIsScanComplete(false); // NOWOŚĆ: Resetujemy też flagę zatwierdzenia
+        setIsScanComplete(false);
     };
 
     const scannedCount = Object.keys(scannedFaces).length;
@@ -94,7 +93,7 @@ export const useCubeScanner = () => {
         scannedCount,
         processImage,
         updateSquareColor, 
-        confirmScan, // <-- NOWOŚĆ: Zwracamy funkcję do przycisku
+        confirmScan,
         resetScanner
     };
 };

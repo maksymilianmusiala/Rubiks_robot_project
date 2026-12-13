@@ -21,13 +21,13 @@ const RobotControl = ({ onSolve, isSolving, solutionMoves, onExecute, isExecutin
     return (
         <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginTop: '30px', minHeight: '80px', alignItems: 'center' }}>
             
-            {isSolving ? (
+            {/* {isSolving ? (
                 <LoadingSpinner text="Looking for optimal solution..." />
             ) : (
                 <Button onClick={onSolve} disabled={solutionMoves !== null} variant="primary">
                     2. Solve
                 </Button>
-            )}
+            )} */}
 
             {solutionMoves && !isSolving && (
                 isExecuting ? (
@@ -35,7 +35,7 @@ const RobotControl = ({ onSolve, isSolving, solutionMoves, onExecute, isExecutin
                     <LoadingSpinner text="Solving in progress! Waiting for hardware..." />
                 ) : (
                     <Button onClick={onExecute} variant="primary">
-                        3. Start Robot
+                        Start Robot
                     </Button>
                 )
             )}

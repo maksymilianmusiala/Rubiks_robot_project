@@ -1,8 +1,8 @@
 const styles = {
     header: { textAlign: 'center', marginBottom: '20px' },
-    count: { color: '#0046AD' },
+    count: { color: '#050505' },
     instruction: { color: '#555', fontSize: '16px' },
-    warning: { color: '#0046AD', fontWeight: 'bold' }
+    warning: { color: '#030303', fontWeight: 'bold' }
 };
 
 const ScannerHeader = ({ scannedCount, missingFaces = [] }) => (

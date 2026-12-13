@@ -72,7 +72,7 @@ function App() {
     // =======================================================
     return (
         <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px', fontFamily: "'Poppins', sans-serif" }}>
-            <h1 style={{ textAlign: 'center' }}>Rubik's Cube Solver - Dashboard</h1>
+            <h1 style={{ textAlign: 'center' }}>Rubik's Cube Solver - Control panel</h1>
             
             {scanner.error && <Alert type="error">{scanner.error}</Alert>}
             
